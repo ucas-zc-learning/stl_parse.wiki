@@ -3,4 +3,4 @@
 图中文件可分为三类：  
 a.STL标准头文件（无扩展名）：如vector、list、deque等；  
 b.C++ Standard定案前，HP规范的头文件（扩展名.h），如vector.h、list.h、deque.h等;  
-c.SGI STL内部私用文件（STL）
+c.SGI STL内部私用文件（STL真正实现于此），例如
