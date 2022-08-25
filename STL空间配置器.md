@@ -8,7 +8,8 @@ STL allocator为了精密分工，决定将这两阶段区分开来，内存配�
 #include <stl_alloc.h>  
 #include <stl_construct.h>  
 即如下所示：  
-![1661417860354](https://user-images.githubusercontent.com/111267568/186621991-ee728630-172d-4a55-84a3-116b7c485850.png)
+![1661418029293(1)](https://user-images.githubusercontent.com/111267568/186622413-428f913f-cad6-414a-bd84-95c79b486984.png)
+
 
 
 
