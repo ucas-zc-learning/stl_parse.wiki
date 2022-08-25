@@ -7,9 +7,11 @@ STL allocator为了精密分工，决定将这两阶段区分开来，内存配�
 配置器定义于memory头文件：  
 #include <stl_alloc.h>  
 #include <stl_construct.h>  
-构造与析构过程如下图所示：  
+**2.1 先考虑构造与析构过程，其如下图所示： ** 
 ![1661418029293(1)](https://user-images.githubusercontent.com/111267568/186622413-428f913f-cad6-414a-bd84-95c79b486984.png)  
 详细源码剖析见：  
+**2.2 再考虑空间配置与释放问题**  
+
 
 
 
