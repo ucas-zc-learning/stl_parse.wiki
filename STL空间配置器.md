@@ -4,7 +4,7 @@ SGI标准的空间配置器，SGI从未使用过它，也不建议我们使用�
 **2.SGI特殊的空间配置器（std::alloc）**  
 对于new算式而言，其内含两步操作：1）::operator new配置内存；2）调用构造初始化对象内容。对于delete算式也是一样：1）调用析构；2）调用::operator delete释放内存。  
 STL allocator为了精密分工，决定将这两阶段区分开来，内存配置操作由std::allocate负责，内存释放由std::deallocate()负责，对象构造由::construct()负责，对象析构由::destroy()负责。  
-配置器定义于/<memory>头文件：  
+配置器定义于"<memory>"头文件：  
 #include <stl_alloc.h>  
 #include <stl_construct.h>  
 
