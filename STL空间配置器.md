@@ -7,4 +7,6 @@ STL allocator为了精密分工，决定将这两阶段区分开来，内存配�
 配置器定义于memory头文件：  
 #include <stl_alloc.h>  
 #include <stl_construct.h>  
+即如下所示：  
+
 
