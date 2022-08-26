@@ -1,5 +1,5 @@
 **1.SGI标准的空间配置器（std::allocator）**  
-::SGI标准的空间配置器，SGI从未使用过它，也不建议我们使用。其只是对C++ ::operator new和::operator delete做了一层薄薄的封装，提供它也只是为了回溯兼容。  
+：：SGI标准的空间配置器，SGI从未使用过它，也不建议我们使用。其只是对C++ ::operator new和::operator delete做了一层薄薄的封装，提供它也只是为了回溯兼容。  
 其代码可见stl_allocator.h  
 **2.SGI特殊的空间配置器（std::alloc）**  
 对于new算式而言，其内含两步操作：1）::operator new配置内存；2）调用构造初始化对象内容。对于delete算式也是一样：1）调用析构；2）调用::operator delete释放内存。  
