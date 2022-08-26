@@ -27,14 +27,11 @@ d)考虑“小型区块”过多可能造成的内存碎片问题
 `typedef __malloc_alloc_template<0> malloc_alloc;`  
 `...`  
 `typedef malloc_alloc alloc;`  
-`...`  
-``  
+`...`    
 `#else`  
-``  
 `...`    
 `typedef __default_alloc_template<__NODE_ALLOCATOR_THREADS, 0> alloc;`  
 `...`  
-``  
 `#endif`  
 无论alloc被定义为第一级配置器还是第二级配置器，SGI会为其再封装一个接口，使其符合STL规格：  
 template<class _Tp, class _Alloc>  
