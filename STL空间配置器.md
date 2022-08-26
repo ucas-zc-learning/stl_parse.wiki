@@ -41,9 +41,12 @@ typedef __default_alloc_template<__NODE_ALLOCATOR_THREADS, 0> alloc;
 template<class _Tp, class _Alloc>  
 class simple_alloc {  
 public:  
-    static _Tp* allocate(size_t __n) {...}  
-
+static _Tp* allocate(size_t __n) {...}  
+static _Tp* allocate(void) {...}  
+static void deallocate(_Tp* __p, size_t __n) {...}  
+static void deallocate(_Tp* __p) {...}  
 };  
+ 
 
 
 
