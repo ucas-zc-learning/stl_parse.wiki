@@ -1,16 +1,23 @@
 **1.SGI标准的空间配置器（std::allocator）**  
-SGI标准的空间配置器，SGI从未使用过它，也不建议我们使用。其只是对C++ ::operator new和::operator delete做了一层薄薄的封装，提供它也只是为了回溯兼容。  
+  SGI标准的空间配置器，SGI从未使用过它，也不建议我们使用。其只是对C++ ::operator new和::operator delete做了一层薄薄的封装，提供它也只是为了回溯兼容。  
 其代码可见stl_allocator.h  
 **2.SGI特殊的空间配置器（std::alloc）**  
-对于new算式而言，其内含两步操作：1）::operator new配置内存；2）调用构造初始化对象内容。对于delete算式也是一样：1）调用析构；2）调用::operator delete释放内存。  
+  对于new算式而言，其内含两步操作：1）::operator new配置内存；2）调用构造初始化对象内容。对于delete算式也是一样：1）调用析构；2）调用::operator delete释放内存。  
 STL allocator为了精密分工，决定将这两阶段区分开来，内存配置操作由std::allocate负责，内存释放由std::deallocate()负责，对象构造由::construct()负责，对象析构由::destroy()负责。  
 配置器定义于memory头文件：  
 #include <stl_alloc.h>  
 #include <stl_construct.h>  
 **2.1 先考虑构造与析构过程，其如下图所示：**  
 ![1661418029293(1)](https://user-images.githubusercontent.com/111267568/186622413-428f913f-cad6-414a-bd84-95c79b486984.png)  
-详细源码剖析见：  
+  详细源码剖析见：  
 **2.2 再考虑空间配置与释放问题**  
+  对象构造后的空间配置和析构后的空间释放，由<stl_alloc.h>负责，其设计理念如下：  
+  a)向System Heap申请空间  
+  b)考虑多线程状态  
+  c)考虑内存不足的应变措施  
+  d)考虑“小型区块”过多可能造成的内存碎片问题  
+  **首先，我们暂不考虑多线程状态的情况：**  
+
 
 
 
