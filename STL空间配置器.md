@@ -72,7 +72,9 @@ union _Obj {
 **2.2.4 内存池 _S_chunk_alloc()**  
 见如下流程图：  
 ![1661506211722](https://user-images.githubusercontent.com/111267568/186874093-cc2addef-9128-4983-af96-5f9198ee60f2.png)  
-**详细源码剖析见**：
+**详细源码剖析见**：  
+**3.内存基本处理工具**  
+STL定义有5个全局函数，作用于未初始化空间上，其对容器的实现很有帮助，前两个是我们前面提到的construct()和destroy()，另三个分别为uninitialized_copy()、uninitialized_fill()、uninitialized_fill_n()，其分别对应高层函数copy()、fill()、fill_n()，这些都是高层STL算法。如果要使用这三个函数，应该包含`<memory>`头文件，不过其实际定义在`<stl_uninitialized>`中。
  
 
 
