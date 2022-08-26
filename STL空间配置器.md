@@ -40,7 +40,9 @@ typedef __default_alloc_template<__NODE_ALLOCATOR_THREADS, 0> alloc;
 无论alloc被定义为第一级配置器还是第二级配置器，SGI会为其再封装一个接口，使其符合STL规格：  
 template<class _Tp, class _Alloc>  
 class simple_alloc {  
-...  
+public:  
+    static _Tp* allocate(size_t __n) {...}  
+
 };  
 
 
