@@ -11,7 +11,7 @@ STL allocator为了精密分工，决定将这两阶段区分开来，内存配�
 ![1661418029293(1)](https://user-images.githubusercontent.com/111267568/186622413-428f913f-cad6-414a-bd84-95c79b486984.png)  
 详细源码剖析见：  
 **2.2 再考虑空间配置与释放问题**  
-对象构造后的空间配置和析构后的空间释放，由<stl_alloc.h>负责，其设计理念如下：  
+对象构造后的空间配置和析构后的空间释放，由<stl_alloc.h>负责，其**设计理念**如下：  
 a)向System Heap申请空间  
 b)考虑多线程状态  
 c)考虑内存不足的应变措施  
@@ -20,7 +20,38 @@ d)考虑“小型区块”过多可能造成的内存碎片问题
 首先，为了解决内存碎片问题，SGI设计了**双层级配置器**：  
 **第一级配置器**：直接使用malloc和free；  
 **第二级配置器**：视情况采用不同的策略，当配置区块超过128bytes时，视为“足够大”，便调用第一级配置器；当配置区块小于128bytes时，视之为“过小”，为了降低额外负担，便采用复杂的memory pool整理方式，而不再求助于第一级配置器。  
-整个设计究竟只开放第一级配置器，还是开放第二级配置器，取决于__USE_MALLOC宏是否被定义。
+整个设计究竟只开放第一级配置器，还是开放第二级配置器，**取决于__USE_MALLOC宏是否被定义**。  
+在源码中，__malloc_alloc_template就是第一级配置器，__default_alloc_template就是第二级配置器。然后根据__USE_MALLOC宏是否被定义，将配置器变量定义为alloc变量，需要提醒的是，alloc不接受任何template型别参数。  
+# ifdef __USE_MALLOC  
+
+...  
+typedef __malloc_alloc_template<0> malloc_alloc;  
+...  
+typedef malloc_alloc alloc;  
+...  
+
+# else
+
+...    
+typedef __default_alloc_template<__NODE_ALLOCATOR_THREADS, 0> alloc;  
+... 
+
+#endif  
+无论alloc被定义为第一级配置器还是第二级配置器，SGI会为其再封装一个接口，使其符合STL规格：
+template<class _Tp, class _Alloc>
+class simple_alloc {
+
+public:
+    static _Tp* allocate(size_t __n)
+      { return 0 == __n ? 0 : (_Tp*) _Alloc::allocate(__n * sizeof (_Tp)); }
+    static _Tp* allocate(void)
+      { return (_Tp*) _Alloc::allocate(sizeof (_Tp)); }
+    static void deallocate(_Tp* __p, size_t __n)
+      { if (0 != __n) _Alloc::deallocate(__p, __n * sizeof (_Tp)); }
+    static void deallocate(_Tp* __p)
+      { _Alloc::deallocate(__p, sizeof (_Tp)); }
+};
+
 
 
 
