@@ -34,14 +34,14 @@ d)考虑“小型区块”过多可能造成的内存碎片问题
 `...`  
 `#endif`  
 无论alloc被定义为第一级配置器还是第二级配置器，SGI会为其再封装一个接口，使其符合STL规格：  
-template<class _Tp, class _Alloc>  
-class simple_alloc {  
-public:  
-static _Tp* allocate(size_t __n) {...}  
-static _Tp* allocate(void) {...}  
-static void deallocate(_Tp* __p, size_t __n) {...}  
-static void deallocate(_Tp* __p) {...}  
-};  
+`template<class _Tp, class _Alloc>`  
+`class simple_alloc {`  
+`public:`  
+`static _Tp* allocate(size_t __n) {...}`  
+`static _Tp* allocate(void) {...}`  
+`static void deallocate(_Tp* __p, size_t __n) {...}`  
+`static void deallocate(_Tp* __p) {...}`  
+`};`  
  
 
 
