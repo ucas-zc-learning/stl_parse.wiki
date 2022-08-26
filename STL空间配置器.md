@@ -69,6 +69,9 @@ union _Obj {
 见如下流程图：  
 ![1661502292650](https://user-images.githubusercontent.com/111267568/186857912-41b5cb38-164d-4dba-a773-e3c5bfacfb5b.png)
 主要注意的是，重填函数在新区块内建立free-list是从1开始的，因为0要分配给客端。  
+**2.2.4 内存池 _S_chunk_alloc()**  
+见如下流程图：
+![1661506116097](https://user-images.githubusercontent.com/111267568/186873752-ce24231f-24b3-41db-81ac-091dec6058db.png)
 
 **详细源码剖析见**：
  
