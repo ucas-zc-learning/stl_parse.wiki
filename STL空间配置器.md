@@ -59,8 +59,12 @@ union _Obj {
     char _M_client_data[1];    /* The client sees this.*/  
 };
 ```  
-**2.2.1 空间配置器allocate()**  
-![1661500337520](https://user-images.githubusercontent.com/111267568/186851692-817c8209-5430-47b4-b978-53aa9b6ba1ee.png)
+**2.2.1 空间配置函数 allocate()**  
+见如下流程图：  
+![1661500337520](https://user-images.githubusercontent.com/111267568/186851692-817c8209-5430-47b4-b978-53aa9b6ba1ee.png)  
+**2.2.2 空间释放函数 deallocate()**  
+见如下流程图：  
+![1661500908875](https://user-images.githubusercontent.com/111267568/186853400-dd001ed2-db2a-47b1-9dc6-9706d0f1d899.png)  
 
 **详细源码剖析见**：
  
