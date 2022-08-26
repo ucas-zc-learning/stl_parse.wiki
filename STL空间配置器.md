@@ -22,26 +22,30 @@ d)考虑“小型区块”过多可能造成的内存碎片问题
 **第二级配置器**：视情况采用不同的策略，当配置区块超过128bytes时，视为“足够大”，便调用第一级配置器；当配置区块小于128bytes时，视之为“过小”，为了降低额外负担，便采用复杂的memory pool整理方式，而不再求助于第一级配置器。  
 整个设计究竟只开放第一级配置器，还是开放第二级配置器，**取决于__USE_MALLOC宏是否被定义**。  
 在源码中，**__malloc_alloc_template就是第一级配置器**，**__default_alloc_template就是第二级配置器**。然后根据__USE_MALLOC宏是否被定义，将配置器变量定义为alloc变量，需要提醒的是，alloc不接受任何template型别参数。  
-`#ifdef __USE_MALLOC`  
-`...  `  
-`typedef __malloc_alloc_template<0> malloc_alloc;`  
-`...`  
-`typedef malloc_alloc alloc;`  
-`...`    
-`#else`  
-`...`    
-`typedef __default_alloc_template<__NODE_ALLOCATOR_THREADS, 0> alloc;`  
-`...`  
-`#endif`  
+```
+#ifdef __USE_MALLOC
+...   
+typedef __malloc_alloc_template<0> malloc_alloc;  
+...  
+typedef malloc_alloc alloc; 
+...    
+#else  
+...    
+typedef __default_alloc_template<__NODE_ALLOCATOR_THREADS, 0> alloc;`  
+...  
+#endif
+```  
 无论alloc被定义为第一级配置器还是第二级配置器，SGI会为其再封装一个接口，使其符合STL规格：  
-`template<class _Tp, class _Alloc>`  
-`class simple_alloc {`  
-`public:`  
-`static _Tp* allocate(size_t __n) {...}`  
-`static _Tp* allocate(void) {...}`  
-`static void deallocate(_Tp* __p, size_t __n) {...}`  
-`static void deallocate(_Tp* __p) {...}`  
-`};`  
+```
+template<class _Tp, class _Alloc>  
+class simple_alloc {  
+public:  
+    static _Tp* allocate(size_t __n) {...}  
+    static _Tp* allocate(void) {...}  
+    static void deallocate(_Tp* __p, size_t __n) {...}  
+    static void deallocate(_Tp* __p) {...}  
+}; 
+``` 
 **第一级配置器源码剖析**：  
 SGI以malloc而非::operator new来配置内存（一个原因可能是历史因素，另一个原因可能是C++并未提供相应于realloc()的内存配置操作），因此，SGI必须仿真C++的set_new_handler()，而不能直接使用set_new_handler()。  
 当第一级配置的allocate()和realloc()在调用malloc()和realloc()失败后，改调用_S_oom_malloc()和_S_oom_realloc()，后两者都有内循环，不断调用“内存不足处理例程”，期望在某次调用之后获得足够内存。当“内存不足处理例程”未被客端设定的时候，“内存不足处理例程”会调用__THROW_BAD_ALLOC__，丢出bad alloc异常信息，并调用exit(1)终止程序。  
