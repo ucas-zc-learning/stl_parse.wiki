@@ -42,6 +42,10 @@ d)考虑“小型区块”过多可能造成的内存碎片问题
 `static void deallocate(_Tp* __p, size_t __n) {...}`  
 `static void deallocate(_Tp* __p) {...}`  
 `};`  
+**第一级配置器源码剖析**：  
+SGI以malloc而非::operator new来配置内存（一个原因可能是历史因素，另一个原因可能是C++并未提供相应于realloc()的内存配置操作），因此，SGI必须仿真C++的set_new_handler()，而不能直接使用set_new_handler()。  
+当第一级配置的allocate()和realloc()在调用malloc()和realloc()失败后，改调用_S_oom_malloc()和_S_oom_realloc()，后两者都有内循环，不断调用“内存不足处理例程”，期望在某次调用之后活得足够内存。当“内存不足处理例程”未被客端设定的时候，“内存不足处理例程”会调用__THROW_BAD_ALLOC__，丢出bad alloc异常信息，并调用exit(1)终止程序。  
+
  
 
 
