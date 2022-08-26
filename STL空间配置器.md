@@ -59,6 +59,9 @@ union _Obj {
     char _M_client_data[1];    /* The client sees this.*/  
 };
 ```  
+**2.2.1 空间配置器allocate()**  
+![1661500154800](https://user-images.githubusercontent.com/111267568/186851408-8908786e-f69e-437b-ae7e-7c8313df9e8f.png)
+
 **详细源码剖析见**：
  
 
