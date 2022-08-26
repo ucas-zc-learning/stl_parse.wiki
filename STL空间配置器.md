@@ -65,6 +65,10 @@ union _Obj {
 **2.2.2 空间释放函数 deallocate()**  
 见如下流程图：  
 ![1661500908875](https://user-images.githubusercontent.com/111267568/186853400-dd001ed2-db2a-47b1-9dc6-9706d0f1d899.png)  
+**2.2.3 重填函数 _S_refill()**  
+见如下流程图：  
+![1661502292650](https://user-images.githubusercontent.com/111267568/186857912-41b5cb38-164d-4dba-a773-e3c5bfacfb5b.png)
+主要注意的是，重填函数在新区块内建立free-list是从1开始的，因为0要分配给客端。  
 
 **详细源码剖析见**：
  
