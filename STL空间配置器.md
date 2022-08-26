@@ -22,7 +22,7 @@ d)考虑“小型区块”过多可能造成的内存碎片问题
 **第二级配置器**：视情况采用不同的策略，当配置区块超过128bytes时，视为“足够大”，便调用第一级配置器；当配置区块小于128bytes时，视之为“过小”，为了降低额外负担，便采用复杂的memory pool整理方式，而不再求助于第一级配置器。  
 整个设计究竟只开放第一级配置器，还是开放第二级配置器，**取决于__USE_MALLOC宏是否被定义**。  
 在源码中，__malloc_alloc_template就是第一级配置器，__default_alloc_template就是第二级配置器。然后根据__USE_MALLOC宏是否被定义，将配置器变量定义为alloc变量，需要提醒的是，alloc不接受任何template型别参数。  
-# ifdef __USE_MALLOC  
+#ifdef __USE_MALLOC  
 
 ...  
 typedef __malloc_alloc_template<0> malloc_alloc;  
@@ -30,7 +30,7 @@ typedef __malloc_alloc_template<0> malloc_alloc;
 typedef malloc_alloc alloc;  
 ...  
 
-# else
+#else
 
 ...    
 typedef __default_alloc_template<__NODE_ALLOCATOR_THREADS, 0> alloc;  
