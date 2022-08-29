@@ -86,7 +86,7 @@ uninitialized_copy()使我们能够将内存的配置与对象的构造行为分
 C++标准规格书要求uninitialized_copy()具有“commit or rollback”语意，意思是要么“构造出所有必要元素"，要么(当有任何一个拷贝构造失败时)“不构造任何东西”。  
 uninitialized_copy()特化了两个关于char*和wchar_t*的版本。  
 函数实现流程图如下：  
-
+![1661761669255](https://user-images.githubusercontent.com/111267568/187158337-782288a2-18e0-4030-a3f0-e81f47fadfba.png)  
 **3.2 uninitialized_fill**  
 ```
 template <class _ForwardIter, class _Tp>
@@ -108,6 +108,7 @@ uninitialized_fill_n()也能够使我们将内存配置与对象构造行为分�
 C++标准规格书要求uninitialized_fill_n()具有“commit or rollback”语意，意思是要么“构造出所有必要元素"，要么(当有任何一个拷贝构造失败时)“不构造任何东西”。  
 函数实现流程图如下：  
 ![1661761029160](https://user-images.githubusercontent.com/111267568/187156320-708ed886-e27a-4e28-a024-624159681598.png)  
+详细源码剖析见：
 
 
 
