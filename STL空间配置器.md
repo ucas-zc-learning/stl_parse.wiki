@@ -94,14 +94,21 @@ inline void uninitialized_fill(_ForwardIter __first,
                                _ForwardIter __last, 
                                const _Tp& __x);
 ```
-uninitialized_fill()也能够使我们将内存配置与对象的构造行为分离开来。如果[__first,__last)范围内的每个迭代器都指向未初始化的内存，那么uninitialized_fill()会在该范围内产生x的复制品。  
+uninitialized_fill()也能够使我们将内存配置与对象的构造行为分离开来。如果[__first,__last)范围内的每个迭代器都指向未初始化的内存，那么uninitialized_fill()会在该范围内产生__x的复制品。  
 C++标准规格书要求uninitialized_fill()具有“commit or rollback”语意，意思是要么“构造出所有必要元素"，要么(当有任何一个拷贝构造失败时)“不构造任何东西”。  
 函数实现流程图如下：  
-
+![1661760927371](https://user-images.githubusercontent.com/111267568/187155985-547c55dd-a965-4c52-8cb7-c4474e40a41f.png)  
 **3.3 uninitialized_fill_n**  
-uninitialized_fill_n()也能够使我们将内存配置与对象构造行为分离开来。它会为指定范围内的所有元素设定相同的初值。如果[__first, __first + n)范围内的每一个迭代器都指向未初始化的内存，那么uninitialized_fill_n()会调用拷贝构造函数,在该范围内产生x(上式第三参数)的复制品。  
+```
+template <class _ForwardIter, class _Size, class _Tp>
+inline _ForwardIter 
+uninitialized_fill_n(_ForwardIter __first, _Size __n, const _Tp& __x);
+```
+uninitialized_fill_n()也能够使我们将内存配置与对象构造行为分离开来。它会为指定范围内的所有元素设定相同的初值。如果[__first, __first + n)范围内的每一个迭代器都指向未初始化的内存，那么uninitialized_fill_n()会调用拷贝构造函数,在该范围内产生__x(上式第三参数)的复制品。  
 C++标准规格书要求uninitialized_fill_n()具有“commit or rollback”语意，意思是要么“构造出所有必要元素"，要么(当有任何一个拷贝构造失败时)“不构造任何东西”。  
 函数实现流程图如下：  
+![1661761029160](https://user-images.githubusercontent.com/111267568/187156320-708ed886-e27a-4e28-a024-624159681598.png)  
+
 
 
  
