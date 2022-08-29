@@ -82,9 +82,9 @@ inline _ForwardIter
 uninitialized_copy(_InputIter __first, _InputIter __last,
                      _ForwardIter __result);
 ```
-uninitialized_copy()使我们能够将内存的配置与对象的构造行为分离开来。如果作为输出目的地的［__result, __result + (__last - __first))范围内的每一个迭代器都指向未初始化区域，则uninitialized_copy()会使用拷贝构造函数, 给身为输入来源之［first, last)范围内的每一个对象产生一份复制品,放进输出范围中。
+uninitialized_copy()使我们能够将内存的配置与对象的构造行为分离开来。如果作为输出目的地的［__result, __result + (__last - __first))范围内的每一个迭代器都指向未初始化区域，则uninitialized_copy()会使用拷贝构造函数, 给身为输入来源之［first, last)范围内的每一个对象产生一份复制品,放进输出范围中。  
 C++标准规格书要求uninitialized_copy()具有“commit or rollback”语意，意思是要么“构造出所有必要元素"，要么(当有任何一个拷贝构造失败时)“不构造任何东西”。  
-uninitialized_copy()特化了两个关于char*和wchar_t*的版本。
+uninitialized_copy()特化了两个关于char*和wchar_t*的版本。  
 函数实现流程图如下：  
 
 **3.2 uninitialized_fill**  
@@ -94,7 +94,7 @@ inline void uninitialized_fill(_ForwardIter __first,
                                _ForwardIter __last, 
                                const _Tp& __x);
 ```
-uninitialized_fill()也能够使我们将内存配置与对象的构造行为分离开来。如果[__first,__last)范围内的每个迭代器都指向未初始化的内存，那么uninitialized_fill()会在该范围内产生x的复制品。
+uninitialized_fill()也能够使我们将内存配置与对象的构造行为分离开来。如果[__first,__last)范围内的每个迭代器都指向未初始化的内存，那么uninitialized_fill()会在该范围内产生x的复制品。  
 C++标准规格书要求uninitialized_fill()具有“commit or rollback”语意，意思是要么“构造出所有必要元素"，要么(当有任何一个拷贝构造失败时)“不构造任何东西”。  
 函数实现流程图如下：  
 
