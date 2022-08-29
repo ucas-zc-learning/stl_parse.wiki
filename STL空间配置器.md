@@ -74,7 +74,36 @@ union _Obj {
 ![1661506211722](https://user-images.githubusercontent.com/111267568/186874093-cc2addef-9128-4983-af96-5f9198ee60f2.png)  
 **详细源码剖析见**：  
 **3.内存基本处理工具**  
-STL定义有5个全局函数，作用于未初始化空间上，其对容器的实现很有帮助，前两个是我们前面提到的construct()和destroy()，另三个分别为uninitialized_copy()、uninitialized_fill()、uninitialized_fill_n()，其分别对应高层函数copy()、fill()、fill_n()，这些都是高层STL算法。如果要使用这三个函数，应该包含`<memory>`头文件，不过其实际定义在`<stl_uninitialized>`中。
+STL定义有5个全局函数，作用于未初始化空间上，其对容器的实现很有帮助，前两个是我们前面提到的construct()和destroy()，另三个分别为uninitialized_copy()、uninitialized_fill()、uninitialized_fill_n()，其分别对应高层函数copy()、fill()、fill_n()，这些都是高层STL算法。如果要使用这三个函数，应该包含`<memory>`头文件，不过其实际定义在`<stl_uninitialized>`中。  
+**3.1 uninitialized_copy**  
+```
+template <class _InputIter, class _ForwardIter>
+inline _ForwardIter
+uninitialized_copy(_InputIter __first, _InputIter __last,
+                     _ForwardIter __result);
+```
+uninitialized_copy()使我们能够将内存的配置与对象的构造行为分离开来。如果作为输出目的地的［__result, __result + (__last - __first))范围内的每一个迭代器都指向未初始化区域，则uninitialized_copy()会使用拷贝构造函数, 给身为输入来源之［first, last)范围内的每一个对象产生一份复制品,放进输出范围中。
+C++标准规格书要求uninitialized_copy()具有“commit or rollback”语意，意思是要么“构造出所有必要元素"，要么(当有任何一个拷贝构造失败时)“不构造任何东西”。  
+uninitialized_copy()特化了两个关于char*和wchar_t*的版本。
+函数实现流程图如下：  
+
+**3.2 uninitialized_fill**  
+```
+template <class _ForwardIter, class _Tp>
+inline void uninitialized_fill(_ForwardIter __first,
+                               _ForwardIter __last, 
+                               const _Tp& __x);
+```
+uninitialized_fill()也能够使我们将内存配置与对象的构造行为分离开来。如果[__first,__last)范围内的每个迭代器都指向未初始化的内存，那么uninitialized_fill()会在该范围内产生x的复制品。
+C++标准规格书要求uninitialized_fill()具有“commit or rollback”语意，意思是要么“构造出所有必要元素"，要么(当有任何一个拷贝构造失败时)“不构造任何东西”。  
+函数实现流程图如下：  
+
+**3.3 uninitialized_fill_n**  
+uninitialized_fill_n()也能够使我们将内存配置与对象构造行为分离开来。它会为指定范围内的所有元素设定相同的初值。如果[__first, __first + n)范围内的每一个迭代器都指向未初始化的内存，那么uninitialized_fill_n()会调用拷贝构造函数,在该范围内产生x(上式第三参数)的复制品。  
+C++标准规格书要求uninitialized_fill_n()具有“commit or rollback”语意，意思是要么“构造出所有必要元素"，要么(当有任何一个拷贝构造失败时)“不构造任何东西”。  
+函数实现流程图如下：  
+
+
  
 
 
