@@ -50,8 +50,8 @@ std::cout<<func(ite)<<std::endl;                // 输出：8
 **3.1 Partial Specialization（偏特化）的意义**  
 **大致的意义**是：如果class template拥有一个以上的template参数，我们可以针对其中某个（或数个，但非全部）template参数进行特化工作。换句话说，我们可以在泛化设计中提供一个特化版本（也就是将泛化版本中的某些template参数赋予明确的指定）。  
 下面是一些对于Partial Specialization的意义的得体说法：  
-[Austem99] - “所谓partial specialization的意思是提供另一份template定义式，而其本身仍为templatized”。  
-《泛型思维》- “针对（任何）template参数更进一步的条件限制所设计出来的一个特化版本”。  
+**[Austem99]** - “所谓partial specialization的意思是提供另一份template定义式，而其本身仍为templatized”。  
+**《泛型思维》**- “针对（任何）template参数更进一步的条件限制所设计出来的一个特化版本”。  
 （并非“一定是对template参数指定某个参数值”）  
 由此，面对以下这么一个class template：  
 ```
