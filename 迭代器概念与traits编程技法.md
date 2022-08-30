@@ -43,7 +43,10 @@ func (I ite)
 
 my_iter<int> ite(new int(8));
 std::cout<<func(ite)<<std::endl;                // 输出：8
-```
+```  
+注意：**func()的回返型别必须加上关键词typename**，因为T是一个template参数，在它被编译器具现化之前，编译器对T一无所悉。  
+看起来不错。但是有个隐晦的陷阱：并不是所有迭代器都是class type。原生指针就不是！如果不是class type，就无法为它定义内嵌型别（例如原生指针就没有自己定义的value_type）。  
+
 
 
 
