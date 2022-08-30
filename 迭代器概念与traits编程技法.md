@@ -46,6 +46,48 @@ std::cout<<func(ite)<<std::endl;                // 输出：8
 ```  
 注意：**func()的回返型别必须加上关键词typename**，因为T是一个template参数，在它被编译器具现化之前，编译器对T一无所悉。  
 看起来不错。但是有个隐晦的陷阱：并不是所有迭代器都是class type。原生指针就不是！如果不是class type，就无法为它定义内嵌型别（例如原生指针就没有自己定义的value_type）。  
+即需要对上述的一般化概念针对特定情况（例如针对原生指针）做特殊化处理，template partial specialization可以做到。  
+**Partial Specialization（偏特化）的意义**  
+**大致的意义**是：如果class template拥有一个以上的template参数，我们可以针对其中某个（或数个，但非全部）template参数进行特化工作。换句话说，我们可以在泛化设计中提供一个特化版本（也就是将泛化版本中的某些template参数赋予明确的指定）。  
+下面是一些对于Partial Specialization的意义的得体说法：  
+[Austem99] - “所谓partial specialization的意思是提供另一份template定义式，而其本身仍为templatized”
+《泛型思维》- “针对（任何）template参数更进一步的条件限制所设计出来的一个特化版本”。  
+（并非“一定是对template参数指定某个参数值”）  
+由此，面对以下这么一个class template：  
+```
+template<typename T>
+class C {...};                              // 这个泛化版本允许（接受）T为任何型别
+```
+我们便很容易接受它有一个形式如下的partial specialization：  
+```
+template<typename T>
+class C<T*> {...};                          // 这个特化版本仅适用于“T为原生指针的情况”
+                                            // T为原生指针即为“T为任何型别”的一个进一步的限制
+```
+有了这项利器，我们便可以解决前述“内嵌型别”未能解决的问题。先前的问题是，原生指针并非class，因此无法为它们定义内嵌型别。现在，我们可以针对“迭代器之template参数为指针”者，设计特化版的迭代器。  
+下面这个class template专门用来“萃取”迭代器的特性，而value type正是迭代器的特性之一：  
+```
+template<class I>
+struct iterator_traits {
+    typedef typename I::value_type value_type;
+};
+```
+这个所谓的traits，其意义是，如果I定义有自己的value type，那么通过这个traits的作用，萃取出来的value_type就是I::value_type。换句话说，如果I定义有自己的value type，先前那个func()可以改写成这样：  
+```
+template<class I>
+typename iterator_traits<I>::value_type            // 这一整行是函数回返型别
+func(I ite)
+{ return *ite; }
+```
+但这除了多一层间接性，又带来什么好处呢？好处是traits可以拥有特化版本。现在，我们令iterator_traits拥有一个partial specializations如下：  
+```
+template<class T>
+struct iterator_traits<T*> {                       // 偏特化版本——迭代器是个原生指针
+    typedef T value_type;
+};
+```
+于是，原生指针int*虽然不是一种class type，亦可通过traits取其value type。这就解决了先前的问题。
+
 
 
 
