@@ -24,7 +24,16 @@ void func(I iter)
 迭代器相应型别(associated types)不只是“迭代器所指对象的型别”一种而已。根据经验，最常用的相应型别有五种，然而并非任何情况下任何一种都可利用上述的template参数推导机制来取得，我们需要更全面的解法。  
 **3.Traits编程技法**  
 迭代器所指对象的型别，称为该迭代器的value type。上述的参数型别推导技巧虽然可用于value type，却非全面可用：万一value type必须用于函数的传回值，就束手无策了，毕竟**函数的“template参数推导机制”推而导之的只是参数**，**无法推导函数的回返值型别**。
+声明内嵌型别是个好主意，像这样：  
+```
+template<class T>
+struct my_iter {
+    typedef T value_type;
+    T *ptr;
+    my_iter(T* _ptr = 0) : ptr(_ptr) {}
 
+};
+```
 
 
 
