@@ -47,7 +47,7 @@ std::cout<<func(ite)<<std::endl;                // 输出：8
 注意：**func()的回返型别必须加上关键词typename**，因为T是一个template参数，在它被编译器具现化之前，编译器对T一无所悉。  
 看起来不错。但是有个隐晦的陷阱：并不是所有迭代器都是class type。原生指针就不是！如果不是class type，就无法为它定义内嵌型别（例如原生指针就没有自己定义的value_type）。  
 即需要对上述的一般化概念针对特定情况（例如针对原生指针）做特殊化处理，template partial specialization可以做到。  
-**Partial Specialization（偏特化）的意义**  
+**3.1 Partial Specialization（偏特化）的意义**  
 **大致的意义**是：如果class template拥有一个以上的template参数，我们可以针对其中某个（或数个，但非全部）template参数进行特化工作。换句话说，我们可以在泛化设计中提供一个特化版本（也就是将泛化版本中的某些template参数赋予明确的指定）。  
 下面是一些对于Partial Specialization的意义的得体说法：  
 [Austem99] - “所谓partial specialization的意思是提供另一份template定义式，而其本身仍为templatized”
@@ -86,7 +86,22 @@ struct iterator_traits<T*> {                       // 偏特化版本——迭�
     typedef T value_type;
 };
 ```
-于是，原生指针int*虽然不是一种class type，亦可通过traits取其value type。这就解决了先前的问题。
+于是，原生指针int*虽然不是一种class type，亦可通过traits取其value type。这就解决了先前的问题。  
+针对“指向常数对象的指针(pointer-to-const)”，下面这个式子得到什么结果：  
+```
+iterator_traits<const int*>::value_type
+```
+获得的是const int而非int。这是我们期望的吗？我们希望利用这种机制来声明一个暂时变量，使其型别与迭代器的value type相同，而现在，声明一个无法赋值(因const之故)的暂时变量没什么用！因此，如果迭代器是个pointer-to-const，我们应该设法令其value type为一个non-const型别。没问题, 只要另外设计一个特化版本，就能解决这个问题：  
+```
+template<class T>
+struct iterator_traits<const T*> {                       // 偏特化版本——当迭代器是个pointer-to-const
+    typedef T value_type;                                // 萃取出来的应该是个T而非const T
+};
+```
+现在，我们都可以通过traits取出正确的(我们所期望的)value type了。  
+下图说明了traits所扮演的“特性萃取机”角色，萃取各个迭代器的特性。这里所谓的迭代器特性，指的是迭代器的相应型别(associated types)。当然，若要这个“特性萃取机” traits能够有效运作，每一个迭代器必须遵循约定，自行以内嵌型别定义(nested typedef)的方式定义出相应型别(associated types) 这是一个约定，谁不遵守这个约定，谁就不能兼容于STL这个大家庭。  
+
+
 
 
 
