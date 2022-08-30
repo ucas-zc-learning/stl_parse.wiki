@@ -28,11 +28,21 @@ void func(I iter)
 ```
 template<class T>
 struct my_iter {
-    typedef T value_type;
+    typedef T value_type;                        // 内嵌型别声明
     T *ptr;
     my_iter(T* _ptr = 0) : ptr(_ptr) {}
-
+    T &operator* () const { return *ptr; }
 };
+
+template<class T>
+typename I::value_type                           // 这一整行是func的回返值型别
+func (I ite)
+{
+    return *ite;
+}
+
+my_iter<int> ite(new int(8));
+std::cout<<func(ite)<<std::endl;                // 输出：8
 ```
 
 
