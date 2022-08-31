@@ -42,6 +42,7 @@ struct __type_traits {
 上述__type_traits可以接受任何型别的参数，五个typedef将经由以下管道获得实值：  
 -> 一般具现体(general instantiation)，内含对所有型别都必定有效的保守值。上述各个has_trivial_xxx型别都被定义为__false_type，就是对所有型别都必定有效的保守值。
 -> 经过声明的特化版本，例如`<type_traits.h>`内对所有C++标量型别(scalar types)提供了对应的特化声明。
--> 某些编译器(如Silicon Graphics N32和N64编译器)会自动为所有型别提供适当的特化版本。
-详细源码剖析见：
+-> 某些编译器(如Silicon Graphics N32和N64编译器)会自动为所有型别提供适当的特化版本。  
+详细源码剖析见：  
+__types_traits在SGI STL中的应用很广，例如uninitialized_fill_n()全局函数、负责对象析构的destroy()全局函数等（详情见配置器章节）。
 
