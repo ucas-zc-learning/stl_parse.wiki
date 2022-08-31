@@ -355,6 +355,26 @@ int main(int argc, char **argv)
     return 0;
 }
 ```  
+**3.3 std::iterator的保证**  
+为了符合规范，任何迭代器都应该提供五个内嵌相应型别，以利于traits萃取，否则便是自别于整个STL架构，可能无法与其它STL组件顺利搭配。然而写代码难免遗漏，谁也不能保证不会有粗心大意的时候。如果能够将事情简化，就好多了。STL提供了一个iterator class如下，如果每个新设计的迭代器都继承自它，就可保证符合STL所需之规范：  
+```
+template <class Category,
+          class T,
+          class Distance = ptrdiff_t,
+          class Pointer = T*,
+          class Reference = T&>
+struct iterator {
+    typedef Category             iterator_category;
+    typedef T                    value_type;
+    typedef Distance             difference_type;
+    typedef Pointer              pointer;
+    typedef Reference            reference;
+};
+```  
+iterator class不含任何成员，纯粹只是型别定义，所以继承它并不会有任何额外负担，由于后三个参数皆有默认值，故新的迭代器只需提供前两个参数即可。  
+**总结**：**设计适当的相应型别(associated types)，是迭代器的责任。设计适当的迭代器，则是容器的责任。唯容器本身，才知道该设计出怎样的迭代器来遍历自己，并执行迭代器该有的各种行为（前进、后退、取值、取用成员…）。至于算法，完全可以独立于容器和迭代器之外自行发展，只要设计时以迭代器为对外接口就行**。  
+详细源码剖析见：  
+
 
 
 
