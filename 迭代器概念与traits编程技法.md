@@ -160,7 +160,41 @@ struct iterator_traits<const T*> {
 现在，任何时候当我们需要任何迭代器I的difference type，可以这么写：  
 ```
 typename iterator_traits<I>::difference_type
+```  
+**3.2.3 reference type**  
+从“迭代器所指之物的内容是否允许改变”的角度观之，迭代器分为两种：不允许改变“所指对象之内容”者，称为constant iterators，例如`const int* pic;`；允许改变“所指对象之内容”者，称为mutable iterators，例如`int* pi;`；当我们对一个mutable iterators进行提领操作时，获得的不应该是一个右值(rvalue)，应该是一个左值(lvalue)，因为右值不允许赋值操作(assignment)，左值才允许。  
+在C++中，函数如果要传回左值，都是以by reference的方式进行，所以当p是个mutable iterators时，如果其value type是T，那么*p的型别不应该是T，应该是T&。将此道理扩充，如果p是一个constant iterators，其value type是T，那么*P的型别不应该是const T，而应该是const T&。这里所讨论的*p的型别，即所谓的reference type。  
+**3.2.4 pointer type**  
+pointers和references在C++中有非常密切的关联。如果“传回一个左值，令它代表p所指之物”是可能的，那么“传回一个左值，令它代表p所指之物的地址”也一定可以。也就是说，我们能够传回一个pointer，指向迭代器所指之物。  
+例如：  
 ```
+Item& operator*() const { return *ptr; }
+Item* operator->() const { return ptr; }
+```
+Item&便是reference type，而Item*便是其pointer type。  
+现在我们把reference type和pointer type这两个相应型别加入traits内：  
+```
+template <class I>
+struct iterator_traits { 
+    typedef typename I::pointer	     pointer;
+    typedef typename I::reference    reference；
+);
+
+//针对原生指针而设计的“偏特化版(partial specialization)”
+template <class T>
+struct iterator_traits<T*> {
+    typedef T* pointer;
+    typedef T& reference;
+};
+
+// 针对原生的pointer-to-const而设计的“偏特化版(partial specialization)”
+template <class T>
+struct iterator_traits<const T*> {
+    typedef const T* pointer;
+    typedef const T& reference;
+};
+```
+
 
 
 
