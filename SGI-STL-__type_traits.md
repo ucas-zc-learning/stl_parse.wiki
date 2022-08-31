@@ -15,5 +15,33 @@ struct __true_type { };
 struct __false_type { };
 ```
 这两个空白class没有任何成员，不会带来额外负担，却又能够标示真假，满足我们所需。  
-
+为了达成上述五个式子，__type_traits内必须定义一些typedef，其值不是__true_type就是__false_type。下面是SGI的做法：  
+```
+template <class _Tp>
+struct __type_traits { 
+   typedef __true_type     this_dummy_member_must_be_first;
+                   /* 不要移除这个成员。它通知“有能力自动将__type_traits特化”的编译器说，
+                      我们现在所看到的这个__type_traits template是特殊的。这是为了确保
+                      万一编译器也使用一个名为__type_traits而其实与此处定义并无任何关联
+                      的template时，所有事情都仍将顺利运作 */
+   /* 以下条件应被遵守，因为编译器有可能自动为各型别产生专属的__type_traits
+      特化版本：
+          -你可以重新排列以下的成员次序 
+          -你可以移除以下任何成员 
+          -绝对不可以将以下成员重新命名而却没有改变编译器中的对应名称 
+          -新加入的成员会被视为一般成员，除非你在编译器中加上适当支持
+   */
+   typedef __false_type    has_trivial_default_constructor;
+   typedef __false_type    has_trivial_copy_constructor;
+   typedef __false_type    has_trivial_assignment_operator;
+   typedef __false_type    has_trivial_destructor;
+   typedef __false_type    is_POD_type;
+};
+```  
+什么SGI把所有内嵌型别都定义为__false_type呢？是的，SGI定义出最保守的值，然后(稍后可见)再针对每一个标量型别(scalar types)设计适当的__type_traits特化版本，这样就解决了问题。  
+上述__type_traits可以接受任何型别的参数，五个typedef将经由以下管道获得实值：  
+-> 一般具现体(general instantiation)，内含对所有型别都必定有效的保守值。上述各个has_trivial_xxx型别都被定义为__false_type，就是对所有型别都必定有效的保守值。
+-> 经过声明的特化版本，例如`<type_traits.h>`内对所有C++标量型别(scalar types)提供了对应的特化声明。
+-> 某些编译器(如Silicon Graphics N32和N64编译器)会自动为所有型别提供适当的特化版本。
+详细源码剖析见：
 
