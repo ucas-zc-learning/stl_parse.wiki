@@ -104,7 +104,7 @@ struct iterator_traits<const T*> {                       // 偏特化版本—�
 根据经验，最常用到的迭代器相应型别有五种：value type、difference type、pointer、reference、iterator catagoly。如果你希望你所开发的容器能与STL水乳交融，一定要为你的容器的迭代器定义这五种相应型别。"特性萃取机”也会很忠实地将原汁原味榨取出来：
 ```
 template <class I>
-struct iterator_traltB {
+struct iterator_tralts {
     typedef typename I::iterator_category iterator_category; 
     typedef typename I::value_type value_type;
     typedef typename I::difference_type difference_type;
