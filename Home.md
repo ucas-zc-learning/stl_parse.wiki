@@ -2,3 +2,5 @@
 [2.SGI STL编译器组态设置](https://github.com/ucas-zc-learning/stl_parse/wiki/SGI-STL%E7%BC%96%E8%AF%91%E5%99%A8%E7%BB%84%E6%80%81%E8%AE%BE%E7%BD%AE)  
 [3.SGI STL文件分布](https://github.com/ucas-zc-learning/stl_parse/wiki/SGI-STL%E6%96%87%E4%BB%B6%E5%88%86%E5%B8%83)  
 [4.STL空间配置器](https://github.com/ucas-zc-learning/stl_parse/wiki/STL%E7%A9%BA%E9%97%B4%E9%85%8D%E7%BD%AE%E5%99%A8)
+[5.迭代器概念与traits编程技法](https://github.com/ucas-zc-learning/stl_parse/wiki/%E8%BF%AD%E4%BB%A3%E5%99%A8%E6%A6%82%E5%BF%B5%E4%B8%8Etraits%E7%BC%96%E7%A8%8B%E6%8A%80%E6%B3%95)
+[6.SGI STL __type_traits](https://github.com/ucas-zc-learning/stl_parse/wiki/SGI-STL-__type_traits)
