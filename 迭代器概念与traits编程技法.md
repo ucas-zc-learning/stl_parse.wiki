@@ -196,11 +196,11 @@ struct iterator_traits<const T*> {
 ```  
 **3.2.5 iterator_category**  
 首先，我们必须先讨论迭代器的分类。根据移动特性与施行操作，迭代器被分为五类：  
--> Input Iterator：这种迭代器所指的对象，不允许外界改变，只读（readonly）；  
--> Output Iterator：唯写（write only）；  
--> Forward Iterator：允许“写入型”算法（例如replace()）在此种迭代器所形成的区间上进行读写操作；  
--> Bidirectional Iterator：可双向移动。某些算法需要逆向走访某个迭代器区间（例如逆向拷贝某范围内的元素），可以使用Bidirectional Iterator；  
--> Random Access Iterator：前四种迭代器只供应一部分指针算术能力（前三种支持operator++，第四种再加上operator--），第五种则涵盖所有指针算术能力，包括p+n、p-n、 p[n]、p1-p2、p1<p2。  
+-> **Input Iterator**：这种迭代器所指的对象，不允许外界改变，只读（readonly）；  
+-> **Output Iterator**：唯写（write only）；  
+-> **Forward Iterator**：允许“写入型”算法（例如replace()）在此种迭代器所形成的区间上进行读写操作；  
+-> **Bidirectional Iterator**：可双向移动。某些算法需要逆向走访某个迭代器区间（例如逆向拷贝某范围内的元素），可以使用Bidirectional Iterator；  
+-> **Random Access Iterator**：前四种迭代器只供应一部分指针算术能力（前三种支持operator++，第四种再加上operator--），第五种则涵盖所有指针算术能力，包括p+n、p-n、 p[n]、p1-p2、p1<p2。  
 下图可表示这些迭代器的分类与从属关系（直线与箭头代表的并非C++的继承关系，而是所谓concept（概念）与refinement（强化）的关系）：  
 
 设计算法时，如果可能，我们尽量针对上图中的某种迭代器提供一个明确定义，并针对更强化的某种迭代器提供另一种定义，这样才能在不同情况下提供最大效率。**在研究STL的过程中**，**每一分每一秒我们都要谨记在心**，**效率是个重要课题**。假设有个算法可接受Forward Iterator，你以Random Access Iterator喂给它，它当然也会接受，因为一个Random Access Iterator必然是一个Forward Iterator，但是可用并不是最佳。  
@@ -214,7 +214,7 @@ void advance_II(InputIterator& i, Distance n)
     while (n--) ++i;                 // 或写for (; n > 0; --n, ++i);
 }
 
-<class BidirectionalIteratorr class Distance> 
+template <class BidirectionalIteratorr class Distance> 
 void advance_BI(BidirectionalIterator& i, Distance n) {
     //双向，逐一前进
     if (n >= 0)
@@ -228,7 +228,136 @@ void advance_RAI(RandomAccessIterator& i, Distance n) {
     //双向，跳跃前进 
     i += n;
 }
+```  
+当程序调用advance()时，应该选用(调用)哪一份函数定义呢？如果选择 advance_II()，对Random Access Iterator而言极度缺乏效率，原本O(1)的操作变成为O(N)；如果选择 advance_RAI()，则它无法接受Input Itercitor。我们需要将三者合一，下面是一种做法：
 ```
+template <class InputIterator, class Distance> 
+void advance(InputIterator& i, Distance n) {
+    if (is_random_access_iterator(i))	           // 此函数有待设计
+        advance_RAI(i, n);
+    else if (is_bidirectional_iterator(i))         // 此函数有待设计
+        advance_BI(i, n);
+    else
+        advance_II(i, n);
+}
+```
+但是像这样在执行时期才决定使用哪一个版本，会影响程序效率，最好能够在编译期就选择正确的版本，重载函数机制可以达成这个目标。  
+**设计考虑如下**：如果traits有能力萃取出迭代器的种类，我们便可利用这个“迭代器类型”相应型别作为advanced() 的第三参数。这个相应型别一定必须是一个class type，不能只是数值号码类的东西，因为编译器需仰赖它(一个型别)来进行重载决议(overloaded resolution)。下面定义五个classes，代表五种迭代器类型：  
+```
+//五个作为标记用的型别(tag types)
+struct input„iterator_tag { };
+struct output_iterator_tag { };
+struct forward_iterator_tag : public input_iterator_tag { };
+struct bidirectional_iterator_tag : public forward_iterator_tag { }; 
+struct random_access_iterator_tag : public bidirectional_iterator_tag { };
+```  
+这些classes只作为标记用，所以不需要任何成员。至于为什么运用继承机制，稍后再解释。现在重新设计__advance()（由于只在内部使用，所以函数名称加上特定的前导符）,并加上第三参数，使它们形成重载：  
+```
+template <class InputIterator, class Distance>
+inline void __advance(InputIterator& i, Distance n, input_iterator_tag)
+{
+    //单向，逐一前进
+    while (n--) ++i;
+}
+
+//这是一个单纯的传递调用函数(trivial forwarding function)。稍后讨论如何免除之
+template <class Forwarditerator, class Distance>
+inline void __advance(Forwardlterator& i, Distance n, forward_iterator_tag)
+{
+    //单纯地进行传递调用(forwarding)
+    advance(i, n, input_iterator_tag());
+}
+
+template <class Bidiectionallterator, class Distance>
+inline void __advance(Bidiectionallterator& i, Distance n, bidirectional_iterator_tag)
+{
+    //双向，逐一前进
+    if (n > 0)
+        while (n--) ++i;
+    else
+        while (n++) --i;
+}
+
+template <class RandomAccessIterator, class Distance>
+inline void __advance(RandomAccessIterator& i, Distance n, random_access_iterator_tag)
+{
+    //双向，跳跃前进
+    i += n;
+}
+```  
+注意上述语法，每个__advance()的最后一个参数都只声明型别，并未指定参数名称，因为它纯粹只是用来激活重载机制，函数之中根本不使用该参数。如果硬要加上参数名称也可以，画蛇添足罢了。  
+行进至此，还需要一个对外开放的上层控制接口，调用上述各个重载的__advance()。这一上层接口只需两个参数？当它准备将工作转给上述的__advance()时，才自行加上第三参数：迭代器类型。因此，这个上层函数必须有能力从它所获得的迭代器中推导出其类型——这份工作自然是交给traits机制：  
+```
+template <class InputIterator, class Distance> 
+inline void advance(Inputlterator& i, Distance n) {
+    __advance(i, n, iterator_traits<InputIterator>::iterator_category()); 
+}
+```  
+iterator_traits<Iterator>::iterator_category()将产生一个暂时对象，其型别应该隶属于前述五个迭代器类型之一。然后，根据这个型别，编译器才决定调用哪一个__advance()重载函数。  
+因此，为了满足上述行为，traits必须再增加一个相应的型别：  
+```
+template <class I> 
+struct iterator_traits {
+    ...
+    typedef typename I::iterator_category iterator_category; 
+};
+
+// 针对原生指针而设计的“偏特化版(partial specialization)”
+template <class T>
+struct iterator_traits<T*> { 
+    ...
+    // 注意，原生指针是一种Random Access Iterator 
+    typedef random_access_iterator_tag iterator_category;
+};
+
+// 针对原生的pointer-to-const而设计的“偏特化版(partial specialization)”
+template <class T> 
+struct iterator_traits<const T*> {
+    ...
+    // 注意，原生的pointer-to-const是一种Random Access Iterator
+    typedef random_access_iterator_tag iterator_category;
+};
+```  
+任何一个迭代器，其类型永远应该落在“该迭代器所隶属之各种类型中，最强化的那个”。例如，int*既是Random Access Iterator，又是Bidirectional Iterator，同时也是Forward Iterator，而且也是Input Iterator，那么，其类型应该归属为random_access_iterator_tag。  
+你是否注意到advance()的template参数名称取得好像不怎么理想：  
+```
+template <class InputIterator, class Distance> 
+inline void advance (InputIterators& i, Distance n);
+```  
+按说advanced()既然可以接受各种类型的迭代器，就不应将其型别参数命名为InputIterator。这其实是**STL算法的一个命名规则**：**以算法所能接受之最低阶迭代器类型**，**来为其迭代器型别参数命名**。  
+以class来定义迭代器的各种分类标签，不仅可以促成重载机制的成功运作（使编译器得以正确执行重载决议，overloaded resolution），另一个好处是，通过继承，我们可以不必再写“单纯只做传递调用”的函数（例如前述的advance()Forwardlterotor版）。如下例子可以说明：  
+```
+#include <iostream>
+
+struct B {};                    // 比拟InputIterator
+struct D1 : public B {};        // 比拟ForwardIterator
+struct D2 : public D1 {};       // 比拟BidirectionalInterator
+
+template <class I>
+void function(I& i, B)
+{
+    std::cout<<"B version"<<std::endl;
+}
+
+template <class I>
+void function(I& i, D2)
+{
+    std::cout<<"D2 version"<<std::endl;
+}
+
+int main(int argc, char **argv)
+{
+    int *p;
+    function(p, B());         // 参数与参数完全符合，输出“B version”
+    function(p, D1());        // 参数与参数不完全符合，但是D1继承了B，输出“B version”
+    function(p, D2());        // 参数与参数完全符合，输出“D2 version”
+
+    return 0;
+}
+```  
+
+
+
 
 
 
