@@ -115,7 +115,11 @@ struct iterator_tralts {
     typedef typename I::reference reference;
 };
 ```
-iterator_traits必须针对传入之型别为pointer及pointer-to-const者，设计特化版本。
+iterator_traits必须针对传入之型别为pointer及pointer-to-const者，设计特化版本。  
+  
+**3.2 迭代器相应型别**  
+**3.2.1 value type**  
+
 
 
 
