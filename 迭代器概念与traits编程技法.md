@@ -134,6 +134,32 @@ count(I first, I last, const T& value) {
     }
     return n;
 }
+```  
+针对相应型别difference type，traits的如下两个(针对原生指针而写的)特化版本，以C++内建的ptrdiff_t(定义于`<cstddef>`头文件)作为原生指针的difference type：  
+```
+template <class I> 
+struct iterator_traits {
+    ...
+    typedef typename I::difference_type difference_type;
+};
+
+// 针对原生指针而设计的“偏特化(partial specialization)”版
+template <class T>
+struct iterator_traits<T*> {
+    ...
+    typedef ptrdiff_t difference_type;
+};
+
+// 针对原生的pointer-to-const而设计的“偏特化(partial specialization)”版 
+template <class T>
+struct iterator_traits<const T*> {
+    ...
+    typedef ptrdiff_t difference_type;
+};
+```
+现在，任何时候当我们需要任何迭代器I的difference type，可以这么写：  
+```
+typename iterator_traits<I>::difference_type
 ```
 
 
