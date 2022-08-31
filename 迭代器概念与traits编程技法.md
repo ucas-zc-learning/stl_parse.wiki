@@ -100,7 +100,20 @@ struct iterator_traits<const T*> {                       // 偏特化版本—�
 ```
 现在，我们都可以通过traits取出正确的(我们所期望的)value type了。  
 下图说明了traits所扮演的“特性萃取机”角色，萃取各个迭代器的特性。这里所谓的迭代器特性，指的是迭代器的相应型别(associated types)。当然，若要这个“特性萃取机” traits能够有效运作，每一个迭代器必须遵循约定，自行以内嵌型别定义(nested typedef)的方式定义出相应型别(associated types) 这是一个约定，谁不遵守这个约定，谁就不能兼容于STL这个大家庭。  
-![1661911185393](https://user-images.githubusercontent.com/111267568/187576171-2c4c8a55-39f6-4ffc-8786-65778394ac4e.png)  
+![1661911297721(1)](https://user-images.githubusercontent.com/111267568/187576310-1eaab432-484e-4f44-ae9a-e366438119e4.png)  
+根据经验，最常用到的迭代器相应型别有五种：value type、difference type、pointer、reference、iterator catagoly。如果你希望你所开发的容器能与STL水乳交融，一定要为你的容器的迭代器定义这五种相应型别。"特性萃取机”也会很忠实地将原汁原味榨取出来：
+```
+template <class I>
+struct iterator_traltB {
+    typedef typename I::iterator_category iterator_category; 
+    typedef typename I::value_type value_type;
+    typedef typename I::difference_type difference_type;
+    typedef typename I::pointer pointer;
+    typedef typename I::reference reference;
+};
+```
+iterator_traits必须针对传入之型别为pointer及pointer-to-const者，设计特化版本。
+
 
 
 
