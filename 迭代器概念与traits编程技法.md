@@ -211,7 +211,7 @@ template <class Inputiterator, class Distance>
 void advance_II(InputIterator& i, Distance n)
 {
     //单向，逐一前进 
-    while (n——) ++i;                 // 或写for (; n > 0; --n, ++i);
+    while (n--) ++i;                 // 或写for (; n > 0; --n, ++i);
 }
 
 <class BidirectionalIteratorr class Distance> 
