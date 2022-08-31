@@ -119,6 +119,23 @@ iterator_traits必须针对传入之型别为pointer及pointer-to-const者，设
   
 **3.2 迭代器相应型别**  
 **3.2.1 value type**  
+所谓value type，是指**迭代器所指对象的型别**。  
+**3.2.2 difference type**  
+difference type用来表示**两个迭代器之间的距离**，因此它也可以用来表示一个容器的最大容量，因为对于连续空间的容器而言，头尾之间的距离就是其最大容量。
+例如STL的count()，其传回值就必须使用迭代器的difference type：  
+```
+template <class I, class T>
+typename iterator_traits<I>::difference_type      // 这一整行是函数回返型别 
+count(I first, I last, const T& value) {
+    typenamie iterator_traits<I>::difference_type n = 0;
+    for (; first != last; ++first) {
+        if (*first == value)
+            ++n;
+    }
+    return n;
+}
+```
+
 
 
 
