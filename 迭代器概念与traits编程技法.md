@@ -200,12 +200,37 @@ struct iterator_traits<const T*> {
 -> Output Iterator：唯写（write only）；  
 -> Forward Iterator：允许“写入型”算法（例如replace()）在此种迭代器所形成的区间上进行读写操作；  
 -> Bidirectional Iterator：可双向移动。某些算法需要逆向走访某个迭代器区间（例如逆向拷贝某范围内的元素），可以使用Bidirectional Iterator；  
--> Random Access Iterator：前四种迭代器都只供应一部分指针算术能力（前三种支持operator++，第四种再加上operator--），第五种则涵盖所有指针算术能力，包括p+n、p-n、 p[n]、p1-p2、p1<p2。  
+-> Random Access Iterator：前四种迭代器只供应一部分指针算术能力（前三种支持operator++，第四种再加上operator--），第五种则涵盖所有指针算术能力，包括p+n、p-n、 p[n]、p1-p2、p1<p2。  
 下图可表示这些迭代器的分类与从属关系（直线与箭头代表的并非C++的继承关系，而是所谓concept（概念）与refinement（强化）的关系）：  
 
 设计算法时，如果可能，我们尽量针对上图中的某种迭代器提供一个明确定义，并针对更强化的某种迭代器提供另一种定义，这样才能在不同情况下提供最大效率。**在研究STL的过程中**，**每一分每一秒我们都要谨记在心**，**效率是个重要课题**。假设有个算法可接受Forward Iterator，你以Random Access Iterator喂给它，它当然也会接受，因为一个Random Access Iterator必然是一个Forward Iterator，但是可用并不是最佳。  
+**以advanced()为例**：  
+该函数有两个参数，迭代器p和数值n；函数内部将p累进n次（前进n距离）。下面有三份定义，分别针对Input Iterator、Bidirectional Iterator、Random Access Iterator。  
+```
+template <class Inputiterator, class Distance> 
+void advance_II(InputIterator& i, Distance n)
+{
+    //单向，逐一前进 
+    while (n——) ++i;                 // 或写for (; n > 0; --n, ++i);
+}
 
-   
+<class BidirectionalIteratorr class Distance> 
+void advance_BI(BidirectionalIterator& i, Distance n) {
+    //双向，逐一前进
+    if (n >= 0)
+        while (n--) ++i;	    // 或写for (; n > 0; --n, ++i);
+    else
+        while (n++) --i;	    // 或写for (; n < 0; ++n, --i);
+}  
+
+template <class RandomAccessIteratorf class Distance> 
+void advance_RAI(RandomAccessIterator& i, Distance n) {
+    //双向，跳跃前进 
+    i += n;
+}
+```
+
+
 
 
 
